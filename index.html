@@ -650,6 +650,9 @@ function avaliar(ap, now=Date.now()){
   if(!ap) return {travar:false, motivo:'—'};
   if(ap.quitado || ap.status==='QUITADO') return {travar:false, motivo:'Contrato quitado', final:true};
   if(ap.status==='CANCELADO') return {travar:false, motivo:'Contrato cancelado', final:true};
+  // mesma regra do app da trava (Decisao.kt / Sync.kt)
+  if(ap.removerRemoto) return {travar:false, motivo:'Trava removida (remoção autorizada)', final:true};
+  if(ap.checkin?.imeiConfere===false) return {travar:true, motivo:'IMEI do aparelho não confere com o contrato'};
   if(ap.roubo && !ap.roubo.liberadoEm) return {travar:true, motivo:'Cliente comunicou '+String(ap.roubo.tipo||'roubo').toLowerCase()};
   if(ap.checkin?.liberadoCodigoAte>now) return {travar:false, motivo:'Liberado com código da loja até '+fmtDT(ap.checkin.liberadoCodigoAte)};
   if(ap.modo==='TRAVAR') return {travar:true, motivo:'Bloqueio manual'};
@@ -662,6 +665,10 @@ function avaliar(ap, now=Date.now()){
   if(ap.acaoTrocaChip==='travar'&&ap.checkin?.chip?.trocado&&ap.chipAceito!==ap.checkin.chip.id) return {travar:true, motivo:'Chip trocado — confira e libere'};
   if(maior>=et.parcial) return {travar:false, nivel:2, motivo:`Funções limitadas — ${maior} dias de atraso`};
   if(maior>=et.aviso) return {travar:false, nivel:1, motivo:`Aviso de atraso — ${maior} dia(s)`};
+  // aparelho sem falar com o sistema: o app reage sozinho (aviso → limitado → bloqueio no prazo máximo)
+  const off=ap.checkin?.em?Math.floor((now-ap.checkin.em)/86400000):0, maxOff=Math.max(1,+ap.maxDiasOffline||15);
+  if(off>=maxOff) return {travar:true, motivo:`Sem conexão há ${off} dias — o aparelho bloqueia sozinho até pegar internet`};
+  if(off>=Math.min(maxOff,Math.max(1,+ap.offlineParcialDias||Math.floor(maxOff*2/3)))) return {travar:false, nivel:2, motivo:`Sem conexão há ${off} dias — funções limitadas`};
   return {travar:false, motivo:'Em dia'};
 }
 /* Etapas: aviso na tela → funções limitadas (redes sociais) → bloqueio total. Aparelhos antigos: só bloqueio total. */
