@@ -6280,6 +6280,10 @@ async function novoProtocolo(){
   return `${ano}${String(n).padStart(6,'0')}`;
 }
 
+/* menu do chat: o aviso do ID (sem botões) não pode esconder o menu das boas-vindas (correção 12/12/2026) */
+function r4MenuNoFim(l){ const n=l.length, a=l[n-2], b=l[n-1]; if(n<2||!a||!b||a.de!=='bot'||b.de!=='bot'||!a.botoes||b.botoes) return l; const {botoes,...a2}=a; return [...l.slice(0,-2),a2,{...b,botoes}]; }
+function atBotoesDe(d,i){ const l=d.msgs||[], m=l[i]; if(!m||i!==l.length-1) return null; if(m.botoes) return m.botoes;
+  const a=l[i-1]; return m.de==='bot'&&a&&a.de==='bot'&&a.botoes&&/^Seu ID NexumCell é /.test(String(m.t||''))?a.botoes:null; }
 function chatIniciar(){
   if(!S.me||!['VENDEDOR','GERENTE'].includes(S.me.role)||document.getElementById('atB')) return;
   document.head.insertAdjacentHTML('beforeend',`<style>
@@ -6334,7 +6338,7 @@ async function atRender(){
   let h='', dia='';
   (d.msgs||[]).forEach((m,i)=>{ const dd=new Date(m.em).toLocaleDateString('pt-BR'); if(dd!==dia){ dia=dd; h+=`<div class="dia">${dd}</div>`; }
     h+=`<div class="m ${m.de}"><div class="bb">${m.de==='atendente'?`<b style="display:block;font-size:12px;color:#9A5F0C">Atendente${m.por?' · '+esc(m.por):''}</b>`:''}${esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</div></div><div class="hr">${atHora(m.em)}</div>`;
-    if(i===d.msgs.length-1&&m.botoes&&d.status==='BOT'&&!CH.dig) h+=`<div class="ops">${m.botoes.map(b=>`<button data-atb="${esc(b.id)}">${esc(b.t)}</button>`).join('')}</div>`; });
+    const bt=atBotoesDe(d,i); if(bt&&d.status==='BOT'&&!CH.dig) h+=`<div class="ops">${bt.map(b=>`<button data-atb="${esc(b.id)}">${esc(b.t)}</button>`).join('')}</div>`; });
   if(CH.dig) h+=`<div class="m bot"><div class="bb dig"><i></i><i></i><i></i></div></div>`;
   if(d.status==='CONCLUIDO'){ h+=`<div class="dia">Atendimento concluído.</div>`;
     h+=d.pesquisa?`<div class="dia">Sua avaliação: ${'★'.repeat(d.pesquisa.nota)}${'☆'.repeat(5-d.pesquisa.nota)} · obrigado!</div>`
@@ -13272,7 +13276,7 @@ function r4MostrarId(){
 /* o chat do portal já nasce com o ID de quem chamou */
 { const _add4=DB.add; DB.add=async function(c,data,...x){
   try{ if(c==='atendimentos'&&data&&S.me&&data.abertoPor===S.me.uid){ data={...data,codigoUser:S.me.codigo||'',lojaCodigo:r4LojaCod(S.me.lojaId)||''};
-    if(Array.isArray(data.msgs)&&typeof atMsg==='function') data.msgs=[...data.msgs,atMsg('bot',`Seu ID NexumCell é ${S.me.codigo||'(sem ID: fale com o gerente)'}${data.lojaCodigo?` e o da sua loja é ${data.lojaCodigo}`:''}. Quando um atendente do SOLUTION entrar, ele vai pedir o seu ID para confirmar quem está falando. O ID fica embaixo do nome do portal, no menu.`)]; } }catch(e){}
+    if(Array.isArray(data.msgs)&&typeof atMsg==='function') data.msgs=r4MenuNoFim([...data.msgs,atMsg('bot',`Seu ID NexumCell é ${S.me.codigo||'(sem ID: fale com o gerente)'}${data.lojaCodigo?` e o da sua loja é ${data.lojaCodigo}`:''}. Quando um atendente do SOLUTION entrar, ele vai pedir o seu ID para confirmar quem está falando. O ID fica embaixo do nome do portal, no menu.`)]); } }catch(e){}
   return _add4.call(this,c,data,...x); }; }
 
 /* SOLUTION (portal): caixa de conferência do ID dentro do atendimento */
