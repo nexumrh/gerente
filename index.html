@@ -13221,7 +13221,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .vr-prog{display:none!important}
 .r4-id{margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.72);letter-spacing:.02em}.r4-id b{font-family:ui-monospace,Menlo,Consolas,monospace;color:#F3D98B;font-weight:700}
 .r4-vid{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0A1733;color:#fff;border-radius:14px;padding:12px 16px;margin:0 0 14px}
-.r4-vid small{display:block;opacity:.7;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.r4-vid b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;color:#F3D98B}.r4-vid span{font-size:13px;opacity:.85;max-width:520px}
+.r4-vid-bt{display:flex;gap:8px;margin-left:auto}.r4-vid small{display:block;opacity:.7;font-size:11px;letter-spacing:.08em;text-transform:uppercase}.r4-vid b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;color:#F3D98B}.r4-vid span{font-size:13px;opacity:.85;max-width:520px}
 .r4-tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:10px}
 .r4-tl label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line,#E4E8F0);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer}
 .r4-tl label small{display:block;color:var(--mut,#64748B);font-size:12px;margin-top:2px}.r4-tl input{margin-top:3px}
@@ -13338,8 +13338,46 @@ async function r4FaixaVenda(){
   let v=r4VendaCache[id]; if(!v){ v=await DB.get('vendas',id).catch(()=>null); if(v) r4VendaCache[id]=v; }
   const num=v?.numero||(String(id).match(/^v(\d+)_/)||[])[1]; if(!num||$('#r4Vid')) return;
   const prot=v?.protocolo||(typeof protocoloVenda==='function'&&v?protocoloVenda(v):r4Protocolo(num,v?.criadoEm));
-  wz.insertAdjacentHTML('afterbegin',`<div class="r4-vid" id="r4Vid"><div><small>ID da venda</small><b>${esc(prot)}</b></div><span>Com este ID o SOLUTION vê onde a venda está e o que falta. Informe no chat quando precisar de ajuda.</span><button class="btn sm" data-act="copiarTexto" data-t="${esc(prot)}">Copiar</button></div>`);
+  wz.insertAdjacentHTML('afterbegin',`<div class="r4-vid" id="r4Vid"><div><small>ID da venda</small><b>${esc(prot)}</b></div><div class="r4-vid-bt"><button class="btn sm" data-act="copiarTexto" data-t="${esc(prot)}">Copiar</button><button class="btn sm red" data-act="nvCancelar" data-id="${esc(id)}">Cancelar venda</button></div></div>`);
 }
+
+/* Cancelar a venda durante a Nova venda (12/12/2026): o cliente desistiu. Cancela pelo servidor, com a mesma regra do chat:
+   antes da entrada paga, sem entrada guardada e sem usado na troca. Com dinheiro ou usado envolvido, quem cancela é o suporte. */
+const NV_MOTIVOS=['Cliente desistiu da compra','Cliente não tinha o valor da entrada','Cliente vai comprar outro modelo depois','Outro motivo'];
+function nvBloqueio(v){
+  if(!v) return 'Não encontrei esta venda. Atualize a página e tente de novo.';
+  if(['CANCELADA','QUITADA','REPROVADA','RETOMADA'].includes(v.status)) return `A venda nº ${v.numero} já está ${String(v.status).toLowerCase()}.`;
+  if(v.status==='ATIVA') return 'A trava já foi instalada e a venda está ativa. O cancelamento é com o suporte: abra o chat de atendimento e escolha Cancelar venda.';
+  if(+v.entradaPaga?.valor>0) return `A entrada de ${brl(+v.entradaPaga.valor)} já foi recebida. O cancelamento é com o suporte, que cuida da devolução: abra o chat de atendimento e escolha Cancelar venda.`;
+  if(+v.entradaCredito?.valor>0) return `O cliente tem uma entrada de ${brl(+v.entradaCredito.valor)} guardada de antes. O cancelamento é com o suporte, que cuida da devolução: abra o chat de atendimento e escolha Cancelar venda.`;
+  if(v.usado) return 'O cliente deu um usado na troca. O cancelamento é com o suporte, que cuida da devolução do usado: abra o chat de atendimento e escolha Cancelar venda.';
+  return '';
+}
+async function nvCancelar(id){
+  const v=await DB.get('vendas',id).catch(()=>null), bloq=nvBloqueio(v);
+  if(bloq) return openModal(`<h2>Cancelar venda</h2><p>${esc(bloq)}</p><div class="row mt" style="justify-content:flex-end"><button class="btn" data-act="fecharModal">Entendi</button></div>`);
+  const ap=v.aparelho?`${v.aparelho.marca||''} ${v.aparelho.modelo||''}`.trim():'';
+  openModal(`<h2>Cancelar a venda nº ${esc(v.numero)}?</h2>
+    <p>Use quando o cliente desistiu. A venda de ${esc(primeiroNome(v.clienteNome||'cliente'))} deixa de ficar em aberto e sai das pendências.</p>
+    <ul class="small">${v.assinadoEm?'<li>O contrato desta venda é cancelado.</li>':''}${ap?`<li>O ${esc(ap)} volta para o estoque da loja.</li>`:''}${v.aparelhoToken?'<li>O QR da trava desta venda deixa de valer.</li>':''}<li>O gerente e o suporte veem a venda como cancelada, com o seu nome e o motivo.</li><li>Não dá para desfazer: se o cliente voltar, faça uma venda nova.</li></ul>
+    <label>Motivo<select id="nvMot">${NV_MOTIVOS.map(m=>`<option>${esc(m)}</option>`).join('')}</select></label>
+    <label>Detalhe (opcional)<input id="nvMotTx" maxlength="200" placeholder="Ex.: vai pensar e volta na semana que vem"></label>
+    <p class="small" id="nvMsg" style="color:var(--bad)"></p>
+    <div class="row mt" style="justify-content:flex-end;gap:8px"><button class="btn" data-act="fecharModal">Voltar para a venda</button><button class="btn red" data-act="nvCancelarOk" data-id="${esc(id)}">Cancelar a venda</button></div>`);
+}
+async function nvCancelarOk(id,btn){
+  const m=$('#nvMot')?.value||'', tx=($('#nvMotTx')?.value||'').trim(), msg=$('#nvMsg');
+  if(m==='Outro motivo'&&tx.length<3){ if(msg) msg.textContent='Escreva o motivo.'; return; }
+  const motivo=(m==='Outro motivo'?tx:m+(tx?': '+tx:'')).slice(0,300);
+  if(btn) btn.disabled=true;
+  try{
+    const r=await apiServ('venda-acoes',{acao:'cancelar',vendaId:id,motivo,via:'nova-venda'});
+    delete r4VendaCache[id];
+    toast(`Venda nº ${r.numero||''} cancelada.${r.estoque?' O aparelho voltou ao estoque.':''}`,'ok');
+    closeModal(); S.w={}; S.tab='vendas'; render();
+  }catch(e){ if(msg) msg.textContent=e.message; if(btn) btn.disabled=false; }
+}
+Object.assign(ACT,{ nvCancelar:d=>nvCancelar(d.id), nvCancelarOk:(d,b)=>nvCancelarOk(d.id,b), fecharModal:()=>closeModal() });
 
 /* ---------- 4. códigos de erro 444 (IA nos dados do cliente) e 1090 (biometria recusada) ---------- */
 try{ Object.assign(GX_ERROS,{
