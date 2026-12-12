@@ -6486,9 +6486,21 @@ async function atHumano(resumo,pedido={},extra=''){
 /* ---- IA: assistente de autoajuda (Groq). Só chama humano em último caso. ---- */
 const PROMPT_AT=()=>`Você é o assistente virtual de suporte da ${MARCA}, sistema de venda de celular parcelado com trava do aparelho. Fala com um ${S.me.role==='GERENTE'?'gerente':'vendedor'} de loja parceira (${lojaNome(S.me.lojaId)}). Responda em português do Brasil, curto, cordial e com passos numerados quando for “como faço”. Nunca invente valores, prazos ou regras: se não souber, diga que não tem certeza.
 Como o sistema funciona: Nova venda (cadastro do cliente, foto do documento, selfie/biometria, proposta vai para análise de crédito da ${MARCA}); depois de aprovada, escolher aparelho, entrada mínima, gerar contrato, cliente assina, receber a entrada e instalar a trava pelo QR code (o celular precisa estar restaurado de fábrica; na tela de boas-vindas tocar 6 vezes no espaço vazio para abrir o leitor de QR, conectar no Wi-Fi). O cliente paga as parcelas por PIX no app ${MARCA} do celular ou no portal do cliente; pagando, libera sozinho. Com atraso: aviso, depois redes sociais limitadas, depois bloqueio total. Liberação manual (24 h, código sem internet) é só pelo suporte da ${MARCA}. Comissão: o gerente paga e registra com comprovante; o vendedor confirma em Comissões.
+Cancelamento de venda: o vendedor ou o gerente cancela sozinho uma venda que ainda está em aberto (não ativa e sem entrada recebida) na tela Nova venda, no botão Cancelar venda do cartão ID DA VENDA. Nos outros casos (venda ativa, entrada já paga, usado na troca) o atendente SOLUTION não cancela: ele abre um pedido de cancelamento ao suporte técnico, com a matrícula do vendedor ou do gerente da venda, e o técnico cancela e avisa o vendedor. Não existe menu Vendas > Cancelamento.
+Escreva em texto simples, sem markdown: nada de asteriscos, cerquilhas, crases, linhas de ==== ou ----. Nunca invente menus, botões ou caminhos do sistema; se não souber onde fica, diga que vai confirmar com a equipe.
 Se o pedido exigir alguém da equipe (liberar aparelho, mudar dado de contrato, erro no sistema que você não sabe resolver, reclamação, cancelamento, estorno), ou se o usuário insistir que não resolveu, responda só: [ATENDENTE] e um resumo de uma linha do problema.
 Quando o cliente estiver com o aparelho bloqueado ou com um dos problemas abaixo, oriente o gerente/vendedor assim e ofereça a mensagem pronta para ele encaminhar ao cliente (não cite números de código internos):
 ${errosParaIA()}`;
+function iaTxtLimpo(t) {
+  const s = String(t || "");
+  if (/^\s*(\{|\[|```)/.test(s)) return s;
+  return s.replace(/\r/g, "").split("\n").filter((l) => !/^\s*(?:[=\-_*#~]\s*){3,}$/.test(l))
+    .map((l) => l.replace(/^\s{0,3}#{1,6}\s+/, "").replace(/^(\s*)[*+]\s+/, "$1- ").replace(/^\s*>\s?/, "")).join("\n")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/__([^_\n]+)__/g, "$1")
+    .replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=$|[\s).,;:!?])/gm, "$1$2")
+    .replace(/`([^`\n]+)`/g, "$1").replace(/\*\*|={3,}|`{3}/g, "")
+    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
 async function atIA(t){
   const d=CH.doc, n=(d.fluxo?.ia||0)+1;
   if(!iaChave()) return n>=2?atHumano('Dúvida: '+t.slice(0,200)):atBot(atFaq(t),[{id:'resolvido',t:'Resolveu'},{id:'atendente',t:'Não resolveu'},...VOLTAR],{fluxo:{passo:'ia',ia:n}});
@@ -6497,7 +6509,7 @@ async function atIA(t){
     const hist=(d.msgs||[]).slice(-10).map(m=>({role:m.de==='user'?'user':'assistant',content:m.t}));
     const resp=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+iaChave()},
       body:JSON.stringify({model:'openai/gpt-oss-120b',temperature:0.2,max_tokens:500,messages:[{role:'system',content:PROMPT_AT()},...hist]})});
-    const j=await resp.json(); r=String(j.choices?.[0]?.message?.content||'').trim();
+    const j=await resp.json(); r=iaTxtLimpo(String(j.choices?.[0]?.message?.content||'')).trim();
   }catch(e){ r=''; }
   CH.dig=false;
   if(!r) return atBot('Não consegui responder agora. Tente de novo em instantes.',[{id:'atendente',t:'Falar com atendente'},...VOLTAR]);
@@ -11650,6 +11662,9 @@ function pintarExtras6(c,d){
     if(m.arquivo?.id){ const a=m.arquivo, img=/^image\//.test(a.tipo||'');
       el.insertAdjacentHTML('beforeend',img?`<a class="at-ft" href="${esc(a.url||urlArquivoCRM(a.id))}" target="_blank" rel="noopener"><img data-arqid="${esc(a.id)}" alt="${esc(a.nome||'foto')}"></a>`:`<a class="at-ax" href="${esc(a.url||urlArquivoCRM(a.id))}" target="_blank" rel="noopener">${svg(AT_IC_CLIP)}${esc(a.nome||'arquivo')}</a>`);
       if(img) carregarFoto(a.id,el.querySelector('img')); }
+    else if(m.arquivo?.url&&/^https:\/\//.test(m.arquivo.url)){ const a=m.arquivo, img=/^image\//.test(a.tipo||'')||/\.(png|jpe?g|webp|gif)(\?|$)/i.test(a.url);
+      el.insertAdjacentHTML('beforeend',img?`<a class="at-ft" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="${esc(a.nome||'imagem')}" loading="lazy"></a>`:`<a class="at-ax" href="${esc(a.url)}" target="_blank" rel="noopener">${svg(AT_IC_CLIP)}${esc(a.nome||'arquivo')}</a>`);
+      const im=img&&el.querySelector('a.at-ft:last-of-type img'); if(im) im.addEventListener('load',()=>{ const c2=$('#atC'); if(c2&&ROL.fundo) rolFundo(c2); },{once:true}); }
     if(m.guia==='usb') el.insertAdjacentHTML('beforeend',htmlGuiaUsb()); });
   c.querySelectorAll('.ops button').forEach(b=>{ const t=b.textContent.replace(/^[^\p{L}\p{N}★]+/u,'').replace(/^↩\s*/,''); if(t!==b.textContent) b.textContent=t; });
 }
