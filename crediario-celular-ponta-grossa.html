@@ -465,6 +465,15 @@ const FOTOS=[['fachada','Fachada da loja'],['entrada','Entrada'],['interior','In
 const BANCOS=['Banco do Brasil','Bradesco','Caixa Econômica Federal','Itaú','Santander','Sicredi','Sicoob','Banco Inter','Nubank','C6 Bank','Mercado Pago','PagBank','Cora','Asaas','BTG Pactual','Outro'];
 const pessoa=()=>({nome:'',cpf:'',email:'',telefone:''});
 const novaLoja=()=>({nome:'',cnpj:'',telefone:'',cep:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'',uf:'',geo:null,marcas:[],gerente:{...pessoa(),cargo:'Gerente'},vendedoresAgora:null,vendedores:[],souEu:false,fotos:{}});
+/* Contrato assinado: o servidor do NEXUM gera o PDF do contrato aceito, manda por e-mail ao responsável e guarda no CRM */
+const NX_CONTRATO_SRV='https://nexumrh.wevellenerrera21.workers.dev';
+function contratoAssinado(F,cnpj){
+  if(MODO_DEMO) return;
+  const e=F.empresa, pl=(P.planos||[]).find(p=>p.id===F.plano)||{}, n=F.lojas.length;
+  fetch(NX_CONTRATO_SRV+'/api/contrato/aceite',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({sistema:'nexumcell',canal:'site',plano:`${pl.nome||'NexumCell'} · ${n} loja(s)`,versao:'1.0 (15/12/2026)',
+      contratante:{nome:e.razao||e.fantasia,doc:cnpj,responsavel:e.respNome,email:e.respEmail,whatsapp:e.respTelefone,cidade:[e.cidade,e.uf].filter(Boolean).join('/')}})}).catch(()=>{});
+}
 const F={etapa:1,empresa:{cnpj:'',razao:'',fantasia:'',telefone:'',emailCorp:'',cep:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'',uf:'',respNome:'',respCpf:'',respEmail:'',respTelefone:''},
   receita:null,lojas:[{...novaLoja(),nome:'Matriz'}],banco:{banco:'',agencia:'',conta:'',tipoConta:'CORRENTE'},plano:'',aceite:false,lgpd:false,obs:''};
 const F2={l:null};
@@ -523,7 +532,7 @@ function render(){
     ${F.lojas.map((l,i)=>`<tr><th>Loja</th><td>${esc(l.nome)} · ${esc(l.cidade)}/${esc(l.uf)} · ${l.marcas.length} marca(s) · ${FOTOS.reduce((s,[t])=>s+(l.fotos[t]||[]).length,0)} foto(s)<br><small style="color:var(--mut)">Gerente: ${esc(l.gerente.nome)} · ${esc(l.gerente.email)}${l.vendedoresAgora?` · ${l.vendedores.length} vendedor(es)`:''}</small></td></tr>`).join('')}</table>
     <label class="f" style="margin-top:16px">Observações (opcional)<textarea data-k="obs" rows="2">${esc(F.obs)}</textarea></label>
     <label class="chk" style="margin-top:14px"><input type="checkbox" data-lgpd ${F.lgpd?'checked':''}> Autorizo a NexumCell a tratar os dados pessoais informados (responsável, gerentes e vendedores) para análise do cadastro, criação dos acessos e repasses, conforme a LGPD. Os dados bancários ficam guardados com acesso restrito.</label>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" data-aceite ${F.aceite?'checked':''}> Declaro que os dados são verdadeiros, que tenho autorização para cadastrar a empresa e concordo que a NexumCell pode suspender o acesso das lojas em caso de irregularidade ou mensalidade em atraso.</label>`; }
+    <label class="chk" style="margin-top:10px"><input type="checkbox" data-aceite ${F.aceite?'checked':''}> Declaro que os dados são verdadeiros, que tenho autorização para cadastrar a empresa e que li e aceito o <a href="contrato.html" target="_blank" rel="noopener">Contrato de Credenciamento de Loja Parceira</a>, inclusive que a NexumCell pode suspender o acesso das lojas em caso de irregularidade ou mensalidade em atraso. A cópia do contrato em PDF chega no e-mail do responsável.</label>`; }
   $('#fc').innerHTML=`<div class="etapas">${ETAPAS.map((t,i)=>`<span class="${i+1===F.etapa?'on':i+1<F.etapa?'ok':''}">${i+1<F.etapa?'✓ ':''}${t}</span>`).join('')}</div>
     <div class="fb">${b}<div class="erro" id="fErro"></div></div>
     <div class="acoes">${F.etapa>1?'<button class="btn sec" data-voltar>Voltar</button>':'<span></span>'}<button class="btn" data-avancar>${F.etapa<6?'Continuar':'Enviar cadastro'}</button></div>`;
@@ -610,6 +619,7 @@ $('#fc').addEventListener('click',async e=>{
       const cnpj=dig(F.empresa.cnpj);
       await api({acao:'enviar',via:'site',plano:F.plano,aceite:true,lgpd:true,obs:F.obs,empresa:{...F.empresa,cnpj},banco:{...F.banco,titularCnpj:cnpj,pixChave:cnpj},
         lojas:F.lojas.map(({souEu,fotos,...l})=>({...l,cnpj:l.cnpj||(F.lojas.indexOf(l)===0?cnpj:'')})),fotos:F.lojas.map(l=>l.fotos)});
+      contratoAssinado(F,cnpj);
       $('#fc').innerHTML=`<div class="okbox"><div class="ic">✓</div><h3 style="font-size:26px;margin:0 0 8px">Cadastro enviado!</h3><p style="color:var(--mut);max-width:540px;margin:0 auto 18px">Recebemos o cadastro da <b>${esc(F.empresa.fantasia)}</b> com ${F.lojas.length} loja(s). A NexumCell confere o CNPJ, as fotos e os dados bancários e, aprovado, cada gerente e vendedor recebe o login no e-mail. Acompanhe aqui com o CNPJ e o e-mail <b>${esc(F.empresa.respEmail)}</b>.</p><a class="btn" href="#acompanhar">Acompanhar cadastro</a></div>`;
       $('#acCnpj').value=F.empresa.cnpj; $('#acEmail').value=F.empresa.respEmail;
     }catch(err){ $('#fErro').textContent=err.message; btn.disabled=false; btn.textContent='Enviar cadastro'; }
