@@ -228,6 +228,13 @@ svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .vc-priv{font-size:11px;color:#8A94A6;text-align:center;padding:0 14px 10px;background:#fff}
 @media(max-width:560px){.vc-box{inset:0!important;width:auto!important;max-width:none!important;border-radius:0!important}.vc-body{height:auto!important;flex:1}.vc-btn .t{display:none}.vc-btn{padding:15px!important;border-radius:50%!important}}
 
+/* NAOMI: menu de opções (20/12/2026) */
+.vc-body{position:relative}.nm-menu,.nm-acoes{display:grid;gap:8px;align-self:stretch}
+.nm-menu button,.nm-acoes a,.nm-acoes button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid #DCE3F1;background:#fff;color:var(--ink);border-radius:14px;padding:11px 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;transition:border-color .12s,background .12s}
+.nm-menu button:hover,.nm-acoes a:hover,.nm-acoes button:hover{border-color:var(--blue);background:#F3F6FF}
+.nm-menu .ic{width:34px;height:34px;border-radius:10px;background:#EAF1FF;color:var(--blue);display:grid;place-items:center;flex:none}.nm-menu .t{flex:1}.nm-menu small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}.nm-menu .cons .ic{background:#F1F3F8;color:#55617A}
+.nm-acoes .pri{background:var(--blue);border-color:var(--blue);color:#fff;justify-content:center}.nm-acoes .pri:hover{background:var(--blue2);color:#fff}.nm-acoes .wa{background:#1FA855;border-color:#1FA855;color:#fff;justify-content:center}.nm-acoes .wa:hover{background:#188a45;color:#fff}.nm-acoes .leve{justify-content:center;color:var(--blue);font-weight:700}
+.vc-hd button{display:grid;place-items:center}
 /* botão de atendimento igual ao do Nexum RH */
 .vc-btn{width:58px!important;height:58px!important;padding:0!important;border-radius:50%!important;background:#0A1733!important;justify-content:center;box-shadow:0 8px 24px rgba(10,23,51,.35)!important;right:20px!important;bottom:20px!important}
 .vc-btn i{position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:#EF4444;border:2px solid #fff}.vc-btn.visto i{display:none}
@@ -668,12 +675,12 @@ document.addEventListener('change',async e=>{ if(!e.target.closest('#acFil')) re
 <script>(function(){const $=i=>document.getElementById(i);const f=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
 function c(){const q=+$('cQ').value||0,v=+$('cV').value||0,p=+$('cP').value||0;$('cPt').textContent=p+'%';const un=Math.round(q*p/100);$('cUn').textContent=un;$('cMes').textContent=f(un*v);$('cAno').textContent=f(un*v*12);}
 ['cQ','cV','cP'].forEach(i=>$(i).addEventListener('input',c));c();})();</script>
-<button class="vc-btn" id="vcBtn" onclick="this.classList.add('visto');vcToggle()" aria-label="Falar com vendas" title="Falar com vendas"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-4a2 2 0 0 1-2-2v-1"/></svg><i></i></button>
-<div class="vc-box" id="vcBox">
-  <div class="vc-hd"><span class="av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F5FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><div class="id"><b>Consultor NexumCell</b><small><i></i>Online · responde na hora</small></div><button onclick="vcToggle()" aria-label="Fechar">×</button></div>
-  <div class="vc-body" id="vcBody"></div>
+<button class="vc-btn" id="vcBtn" onclick="this.classList.add('visto');vcToggle()" aria-label="Abrir a NAOMI, assistente virtual da NexumCell" title="Fale com a NAOMI"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1v3l-4-3h-4a2 2 0 0 1-2-2v-1"/></svg><i></i></button>
+<div class="vc-box" id="vcBox" role="dialog" aria-label="NAOMI, assistente virtual da NexumCell">
+  <div class="vc-hd"><span class="av"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F5FE8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg></span><div class="id"><b>NAOMI</b><small><i></i>Assistente virtual da NexumCell</small></div><button onclick="vcToggle()" aria-label="Fechar a conversa"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="vc-body" id="vcBody" aria-live="polite"></div>
   <div class="vc-opts" id="vcOpts"></div>
-  <div class="vc-foot"><input id="vcIn" placeholder="Escreva sua dúvida…" autocomplete="off" onkeydown="if(event.key==='Enter')vcEnviar()"><button onclick="vcEnviar()" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button></div><div class="vc-priv">Atendimento com IA e consultores da NexumCell. Seus dados seguem a política de privacidade.</div>
+  <div class="vc-foot"><input id="vcIn" placeholder="Escreva sua dúvida…" autocomplete="off" onkeydown="if(event.key==='Enter')vcEnviar()"><button onclick="vcEnviar()" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button></div><div class="vc-priv">A NAOMI responde na hora. Para falar com uma pessoa, escolha Falar com um consultor.</div>
 </div>
 <script>
 (function(){
@@ -683,11 +690,53 @@ function c(){const q=+$('cQ').value||0,v=+$('cV').value||0,p=+$('cP').value||0;$
   function bot(t){ var d=document.createElement('div'); d.className='vc-msg bot'; d.innerHTML=t; body().appendChild(d); body().scrollTop=body().scrollHeight; }
   function user(t){ var d=document.createElement('div'); d.className='vc-msg user'; d.textContent=t; body().appendChild(d); body().scrollTop=body().scrollHeight; }
   function opts(arr){ var o=document.getElementById('vcOpts'); o.innerHTML=''; arr.forEach(function(x){ var b=document.createElement('button'); b.textContent=x[0]; b.onclick=x[1]; o.appendChild(b); }); }
-  function vcInicio(){ bot('Olá! Aqui é o time de vendas da NexumCell. Como podemos ajudar a sua loja?'); opts([['Como funciona',function(){resp('como');}],['Quanto custa',function(){resp('custo');}],['Quero ser parceiro',function(){resp('form');}]]); }
+  /* ===== NAOMI: menu de opções (20/12/2026). Tenta resolver antes de passar ao consultor: no 1º pedido mostra o menu, no 2º passa ao WhatsApp. ===== */
+  var SVG=function(d,w){ return '<svg viewBox="0 0 24 24" width="'+(w||18)+'" height="'+(w||18)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; };
+  var IC={teste:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',como:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18h4"/><path d="M9.5 9.5 11 11l3-3"/>',planos:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M8 17h6"/>',agenda:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="m9 15 2 2 4-4"/>',contrato:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/>',suporte:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m4.9 4.9 4.3 4.3M14.8 14.8l4.3 4.3M14.8 9.2l4.3-4.3M4.9 19.1l4.3-4.3"/>',pagar:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',seta:'<path d="M5 12h14M13 6l6 6-6 6"/>',voltar:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',wa:'<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2z"/>'};
+  var URLS=window.NEXUMCELL_URLS||{}, PAY='https://pay.nexumdp.com.br/', WA=String(window.NEXUMCELL_WHATS||'').replace(/\D/g,''), pedidosConsultor=0, assunto='';
+  var linkWa=function(t){ return WA?'https://wa.me/'+WA+'?text='+encodeURIComponent(t):''; };
+  function irPara(id){ if(window.innerWidth<=560) vcToggle(); var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth'}); }
+  function topo(el){ if(el) body().scrollTop=Math.max(0,el.offsetTop-10); }
+  function acoes(l){ var d=document.createElement('div'); d.className='nm-acoes'; l.forEach(function(a){ if(!a) return; var el;
+      if(a.href){ el=document.createElement('a'); el.href=a.href; if(/^https?:/.test(a.href)){ el.target='_blank'; el.rel='noopener'; } } else { el=document.createElement('button'); el.type='button'; el.onclick=a.fn; }
+      el.className=a.cls||''; el.innerHTML=(a.ic?SVG(IC[a.ic]):'')+'<span>'+a.t+'</span>'; d.appendChild(el); });
+    body().appendChild(d); body().scrollTop=body().scrollHeight; }
+  var voltar={t:'Voltar ao menu',ic:'voltar',cls:'leve',fn:function(){ menu('Escolha outra opção:'); }};
+  var OPCOES=[['teste','teste','Testar grátis por 7 dias','Cadastre a loja e teste sem custo'],['como','como','Como funciona o crediário','Análise, trava e repasse'],['planos','planos','Planos e preços','Mensalidade e licenças'],['demo','agenda','Agendar uma demonstração','Veja o sistema em 20 minutos'],['fidelidade','contrato','Fidelidade e cancelamento','Contrato de 12 meses e multa'],['suporte','suporte','Já sou cliente: suporte','Loja parceira ou cliente final'],['pagar','pagar','Pagar ou ver fatura (NEXUM PAY)','Mensalidade da loja'],['consultor','pessoa','Falar com um consultor','']];
+  function menu(t){ if(t) bot(t); opts([]); var d=document.createElement('div'); d.className='nm-menu';
+    OPCOES.forEach(function(o){ var b=document.createElement('button'); b.type='button'; if(o[0]==='consultor') b.className='cons';
+      b.innerHTML='<span class="ic">'+SVG(IC[o[1]])+'</span><span class="t">'+o[2]+(o[3]?'<small>'+o[3]+'</small>':'')+'</span>'+SVG(IC.seta,16); b.onclick=function(){ escolher(o[0],o[2]); }; d.appendChild(b); });
+    body().appendChild(d); body().scrollTop=body().scrollHeight; }
+  function vcInicio(){ bot('Olá! Eu sou a <b>NAOMI</b>, assistente virtual da NexumCell. Escolha uma opção e eu resolvo na hora:'); menu(); body().scrollTop=0; }
+  function escolher(k,rot){ user(rot); var eu=body().lastChild; assunto=rot; opts([]); setTimeout(function(){ resp(k); topo(eu); },300); }
+  window.nmMenu=function(){ menu('Escolha uma opção:'); };
   function resp(k){
-    if(k==='como'){ user('Como funciona?'); setTimeout(function(){ bot('Sua loja financia o cliente na hora. A gente dá os sistemas (vendedor, gerente, dono e app do cliente) e a trava que protege o aparelho contra o calote. A carteira e os juros ficam com você.'); opts([['Quanto custa',function(){resp('custo');}],['Quero ser parceiro',function(){resp('form');}]]); },350); }
-    else if(k==='custo'){ user('Quanto custa?'); setTimeout(function(){ bot('Tem mensalidade por loja e licença por venda, com dias para começar antes da 1ª cobrança. Role até <b>Planos</b> para os valores — ou deixe seu contato que um consultor te explica.'); opts([['Deixar meu contato',function(){resp('form');}]]); },350); }
-    else if(k==='form'){ user('Quero ser parceiro'); setTimeout(function(){ bot('Perfeito! Deixe seus dados que a gente te chama no WhatsApp hoje:'); mostrarForm(); opts([]); },300); }
+    if(k==='teste'){ bot('Você cadastra a empresa, as lojas e o gerente de cada loja. A NexumCell confere os dados e manda o acesso de cada gerente por e-mail.<br><br>Os <b>primeiros 7 dias depois da aprovação são de teste</b>, sem custo. Se desistir nesse período, não paga nada. Depois do teste, começa a fidelidade de 12 meses.');
+      acoes([{t:'Cadastrar a minha loja',ic:'seta',cls:'pri',fn:function(){ irPara('cadastro'); }},{t:'Ver planos e preços',ic:'planos',fn:function(){ escolher('planos','Planos e preços'); }},voltar]); }
+    else if(k==='como'){ bot('A loja vende o celular no crediário da NexumCell, com <b>análise própria, sem consultar SPC/Serasa</b>. A resposta sai na hora, na tela da venda.<br><br>A loja recebe o repasse do valor financiado. A cobrança das parcelas e o risco ficam com a NexumCell. A <b>trava do aparelho</b> é a garantia: em atraso ela avisa, limita e bloqueia, e libera sozinha quando o cliente paga.');
+      acoes([{t:'Ver o vídeo de 1 minuto',ic:'como',cls:'pri',fn:function(){ irPara('video'); }},{t:'Testar grátis por 7 dias',ic:'teste',fn:function(){ escolher('teste','Testar grátis por 7 dias'); }},voltar]); }
+    else if(k==='planos'){ var pr=[].slice.call(document.querySelectorAll('#planosBox .plano')).map(function(c){ return '<li><b>'+((c.querySelector('h3')||{}).textContent||'')+':</b> '+((c.querySelector('.pr')||{}).textContent||'').replace('/',' por ')+'</li>'; }).join(''), sem=/Sem taxa de adesão/.test((document.getElementById('planosNota')||{}).textContent||'');
+      bot('Na NexumCell você paga uma mensalidade por loja e compra licenças conforme vende:<ul style="margin:6px 0;padding-left:18px">'+pr+'</ul>Cada celular vendido usa 1 licença, ou 2 se o parcelamento passar de 12 vezes. '+(sem?'Sem taxa de adesão. ':'')+'São 7 dias grátis para testar e fidelidade de 12 meses.');
+      acoes([{t:'Ver os planos na página',ic:'planos',cls:'pri',fn:function(){ irPara('planos'); }},{t:'Testar grátis por 7 dias',ic:'teste',fn:function(){ escolher('teste','Testar grátis por 7 dias'); }},voltar]); }
+    else if(k==='demo'){ bot('Escolha um dia e um horário no formulário de demonstração. Um consultor mostra a venda, a análise, a trava e a cobrança por vídeo no WhatsApp, em uns 20 minutos, sem compromisso.');
+      acoes([{t:'Escolher dia e horário',ic:'agenda',cls:'pri',fn:function(){ irPara('demonstracao'); }},WA?{t:'Combinar pelo WhatsApp',ic:'wa',cls:'wa',href:linkWa('Olá! Quero agendar uma demonstração da NexumCell para a minha loja.')}:null,voltar]); }
+    else if(k==='fidelidade'){ bot('<ul style="margin:0;padding-left:18px"><li><b>7 dias grátis:</b> depois da aprovação, você testa e desiste sem custo.</li><li><b>Fidelidade de 12 meses</b>, contados do primeiro pagamento da mensalidade.</li><li><b>Cancelar antes dos 12 meses</b> gera multa igual à soma das mensalidades que faltam.</li><li><b>Depois dos 12 meses</b>, você cancela quando quiser, sem multa.</li></ul>Para cancelar, use o NEXUM PAY (Perfil, Cancelar contrato), o botão Cancelar contrato do portal ou a central NexumCell. Antes de confirmar, o NEXUM PAY mostra o valor da multa, se houver. Os contratos dos clientes já feitos e a trava continuam valendo.');
+      acoes([{t:'Ler o contrato (cláusula 19)',ic:'contrato',href:'contrato.html#c19'},voltar]); }
+    else if(k==='suporte'){ bot('Para eu te levar ao lugar certo: você é uma loja parceira ou um cliente que comprou um celular?');
+      acoes([{t:'Sou loja parceira',ic:'suporte',fn:function(){ escolher('loja','Sou loja parceira'); }},{t:'Ainda estou no cadastro',ic:'contrato',fn:function(){ escolher('cadastro','Ainda estou no cadastro'); }},{t:'Sou cliente e comprei um celular',ic:'pessoa',fn:function(){ escolher('final','Sou cliente e comprei um celular'); }},voltar]); }
+    else if(k==='loja'){ bot('Entre no Portal do Gerente e abra o <b>chat do suporte</b> (botão azul no canto da tela). Se apareceu um código de erro, informe o código: a equipe resolve mais rápido. A Central de ajuda também explica os erros mais comuns.');
+      acoes([{t:'Abrir o Portal do Gerente',ic:'seta',cls:'pri',href:URLS.gerente||'index.html'},{t:'Central de ajuda',ic:'suporte',href:'ajuda.html'},voltar]); }
+    else if(k==='cadastro'){ bot('Acompanhe o seu cadastro com o CNPJ da empresa e o e-mail do responsável. Depois da aprovação, cada gerente recebe o login por e-mail.');
+      acoes([{t:'Acompanhar o cadastro',ic:'contrato',cls:'pri',fn:function(){ irPara('acompanhar'); }},voltar]); }
+    else if(k==='final'){ bot('No <b>app do cliente</b> você vê as parcelas, paga pelo PIX e fala com o suporte. Pagou, o aparelho libera sozinho em minutos.');
+      acoes([{t:'Abrir o app do cliente',ic:'seta',cls:'pri',href:URLS.cliente||'https://nexumrh.github.io/cliente/'},voltar]); }
+    else if(k==='pagar'){ bot('A mensalidade da loja é cobrada depois da aprovação e a cobrança chega no e-mail da loja. No <b>NEXUM PAY</b> você vê as faturas e paga por boleto ou PIX. As licenças são compradas no portal da loja, no menu Licenças.<br><br>Se você é cliente e quer pagar a parcela do celular, use o app do cliente.');
+      acoes([{t:'Abrir o NEXUM PAY',ic:'pagar',cls:'pri',href:PAY},{t:'Pagar parcela do celular',ic:'pessoa',href:URLS.cliente||'https://nexumrh.github.io/cliente/'},voltar]); }
+    else if(k==='consultor'){ pedidosConsultor++;
+      if(pedidosConsultor===1){ bot('Posso resolver agora, sem você esperar. Eu explico como funciona, os preços, o teste grátis e a fidelidade, agendo a demonstração e levo você ao cadastro.<br><br>Escolha uma opção abaixo. Se ainda quiser falar com uma pessoa, toque de novo em <b>Falar com um consultor</b>.'); menu(); }
+      else { bot(WA?'Certo. Toque no botão abaixo para falar com um consultor da NexumCell no WhatsApp. A mensagem já vai pronta. Se preferir, deixe o seu contato que a gente chama você.':'Certo. Deixe o seu contato que um consultor da NexumCell chama você no WhatsApp.');
+        acoes([WA?{t:'Falar com um consultor no WhatsApp',ic:'wa',cls:'wa',href:linkWa('Olá! Vim pelo site da NexumCell e quero falar com um consultor.'+(assunto&&assunto!=='Falar com um consultor'?' Assunto: '+assunto+'.':''))}:null,{t:'Prefiro deixar o meu contato',ic:'pessoa',cls:WA?'':'pri',fn:function(){ resp('form'); }},voltar]); } }
+    else if(k==='form'){ bot('Deixe os seus dados que a gente chama você no WhatsApp:'); mostrarForm(); opts([]); }
   }
   function mostrarForm(){
     var d=document.createElement('div'); d.className='vc-form';
@@ -709,7 +758,7 @@ function c(){const q=+$('cQ').value||0,v=+$('cV').value||0,p=+$('cP').value||0;$
     var w=document.createElement('div'); w.className='vc-msg bot vc-dig'; w.innerHTML='<i></i><i></i><i></i>'; body().appendChild(w); body().scrollTop=body().scrollHeight;
     var ia=window.nxPost?window.nxPost({acao:'chat',mensagens:hist}):Promise.reject(new Error(''));
     ia.then(function(r){ w.remove(); bot(String(r.resposta||'').replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})); hist.push({de:'nexum',t:r.resposta||''});
-      if(r.pedirContato&&!document.querySelector('.vc-form')) mostrarForm(); else opts([['Quero ser parceiro',function(){resp('form');}],['Agendar demonstração',function(){ vcToggle(); location.hash='#demonstracao'; }]]); })
+      if(r.pedirContato&&!document.querySelector('.vc-form')) mostrarForm(); else opts([['Ver o menu',function(){ menu('Escolha uma opção:'); }],['Agendar demonstração',function(){ irPara('demonstracao'); }],['Deixar meu contato',function(){ resp('form'); }]]); })
     .catch(function(){ w.remove(); bot('Anotado! Para a gente te responder, deixe seu contato:'); if(!document.querySelector('.vc-form')) mostrarForm(); }); };
 })();
 </script>
