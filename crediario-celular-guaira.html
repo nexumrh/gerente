@@ -471,7 +471,7 @@ function contratoAssinado(F,cnpj){
   if(MODO_DEMO) return;
   const e=F.empresa, pl=(P.planos||[]).find(p=>p.id===F.plano)||{}, n=F.lojas.length;
   fetch(NX_CONTRATO_SRV+'/api/contrato/aceite',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({sistema:'nexumcell',canal:'site',plano:`${pl.nome||'NexumCell'} · ${n} loja(s)`,versao:'1.0 (15/12/2026)',
+    body:JSON.stringify({sistema:'nexumcell',canal:'site',plano:`${pl.nome||'NexumCell'} · ${n} loja(s)`,versao:'2.0 (20/12/2026)',
       contratante:{nome:e.razao||e.fantasia,doc:cnpj,responsavel:e.respNome,email:e.respEmail,whatsapp:e.respTelefone,cidade:[e.cidade,e.uf].filter(Boolean).join('/')}})}).catch(()=>{});
 }
 const F={etapa:1,empresa:{cnpj:'',razao:'',fantasia:'',telefone:'',emailCorp:'',cep:'',rua:'',numero:'',complemento:'',bairro:'',cidade:'',uf:'',respNome:'',respCpf:'',respEmail:'',respTelefone:''},
