@@ -14,7 +14,7 @@
       if (v && !document.getElementById('nxCancelar')) {
         var d = document.createElement('div'); d.className = 'card mt'; d.id = 'nxCancelar'; d.style.borderColor = '#FECACA';
         d.innerHTML = '<h2 style="display:flex;align-items:center;gap:8px;color:#B91C1C">' + ICO + 'Cancelar contrato</h2>'
-          + '<p class="muted" style="margin-top:-6px">O cancelamento do contrato da loja é feito no NEXUM PAY: lá aparece se há multa pelo prazo que falta e você confirma. O termo de encerramento e o boleto, quando houver, chegam no e-mail da loja.</p>'
+          + '<p class="muted" style="margin-top:-6px">O cancelamento do contrato da loja é feito no NEXUM PAY: lá aparece se há multa das mensalidades que faltam da fidelidade e você confirma. O termo de encerramento e o boleto, quando houver, chegam no e-mail da loja.</p>'
           + '<a class="btn" style="color:#B91C1C;border-color:#FECACA" href="https://pay.nexumdp.com.br/#cancelar" target="_blank" rel="noopener">Cancelar contrato no NEXUM PAY</a>';
         v.appendChild(d);
       }
