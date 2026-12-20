@@ -14543,6 +14543,65 @@ Object.assign(ACT,{
       closeModal(); toast(`Pedido enviado para a NexumCell aprovar. Protocolo ${r.protocolo||''}`,'ok'); render(); }
     catch(e){ toast(e.message,'err'); b.disabled=false; } },
 });
+/* ===== INICIO: atendimento da NAOMI sem botão de atendente (20/12/2026) =====
+   1) Botão "Sair" no topo do chat.
+   2) Sem botões "Falar com atendente", "Já tentei, quero um atendente", "Não resolveu" e parecidos.
+      A conversa passa para uma pessoa só quando:
+      - a NAOMI não entende ou não resolve (a IA pede o atendente, a IA não responde de novo, ou passou do limite de tentativas), ou
+      - a pessoa escreve "atendente" (ou "falar com uma pessoa", "humano", "suporte") 3 vezes no mesmo atendimento.
+   Fica no fim do script principal (o script é um módulo, de fora não dá para trocar as funções).
+   Para voltar ao jeito antigo: apagar este bloco, do INICIO ao FIM marcados. */
+{
+  var VEZES = 3, IDS = ['atendente', 'atendente_ja'];
+  var norm = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  var pedido = function (t) {
+    var n = norm(t);
+    return /\batendente\b|\bhumano\b|\bpessoa de verdade\b|\batendimento humano\b/.test(n) || /(falar|chamar|quero).{0,15}(atendente|humano|pessoa|suporte)/.test(n);
+  };
+  var pedidos = function (d) { return (d.msgs || []).filter(function (m) { return m.de === 'user' && pedido(m.t); }).length; };
+  var liberado = false;
+
+  var _env = atEnviar;
+  atEnviar = async function () {
+    var ta = $('#atT'), t = ((ta && ta.value) || '').trim(), d = CH.doc;
+    if (!t || !d || d.status !== 'BOT' || CH.dig || !pedido(t)) return _env.apply(this, arguments);
+    var f = d.fluxo || {};
+    if (BUSCA_AT.includes(f.passo) || ['motivo', 'cad_valor'].includes(f.passo)) return _env.apply(this, arguments);
+    ta.value = ''; await atUser(t);
+    var n = pedidos(CH.doc);
+    if (n >= VEZES) { liberado = true; try { return await atHumano('Pediu um atendente ' + VEZES + ' vezes.' + (f.ultimoAssunto ? ' Assunto: ' + f.ultimoAssunto : '')); } finally { liberado = false; } }
+    return atBot(n === 1
+      ? 'Posso resolver agora mesmo, quase sempre é mais rápido do que esperar a fila. Me diga em uma frase o que aconteceu (ou mande uma foto da tela pelo clipe), ou escolha o assunto:'
+      : 'Ainda quero tentar te ajudar. Escreva com um pouco mais de detalhe o que aparece na tela. Se mesmo assim preferir falar com uma pessoa, escreva "atendente" mais uma vez.',
+      n === 1 ? MENU_AT : VOLTAR, { fluxo: Object.assign({}, f, { passo: 'ia' }) });
+  };
+  var _bt = atBotao;
+  atBotao = async function (id) {
+    if (IDS.includes(String(id)) && !liberado) return; // esses botões não aparecem mais
+    return _bt.apply(this, arguments);
+  };
+
+  // Tela: tira os botões que chamavam o atendente e põe o botão Sair no topo.
+  var css = document.createElement('style');
+  css.textContent = '#atP .h .at-sair{width:auto!important;height:34px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);color:inherit;border:1px solid rgba(255,255,255,.35);border-radius:9px;padding:6px 10px;font-weight:600;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;flex:none}#atP .h .at-sair svg{width:16px;height:16px;flex:none}' +
+    '@media(max-width:600px){#atP .h{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}#atP .h [data-atc="fechar"]{display:none}}';
+  document.head.appendChild(css);
+  function ajustar() {
+    var p = document.getElementById('atP'); if (!p) return;
+    var h = p.querySelector('.h');
+    if (h && !h.querySelector('.at-sair')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'at-sair'; b.setAttribute('aria-label', 'Sair do atendimento');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Sair';
+      b.onclick = function (e) { e.stopPropagation(); p.classList.remove('on'); };
+      h.appendChild(b);
+    }
+    p.querySelectorAll('[data-atb="atendente"],[data-atb="atendente_ja"]').forEach(function (x) { var o = x.parentNode; x.remove(); if (o && o.classList && o.classList.contains('ops') && !o.children.length) o.remove(); });
+  }
+  var _rd = atRender;
+  atRender = async function () { var r = await _rd.apply(this, arguments); try { ajustar(); } catch (e) { } return r; };
+  setInterval(function () { try { ajustar(); } catch (e) { } }, 1500);
+}
+/* ===== FIM: atendimento da NAOMI sem botão de atendente (20/12/2026) ===== */
 </script>
 <script>(function(){var b=document.getElementById('dnBusca');function l(){var x=document.getElementById('dnBusca');if(x&&/@/.test(x.value)&&document.activeElement!==x){x.value='';x.dispatchEvent(new Event('input',{bubbles:true}));}}setInterval(l,800);})();
 </script>
