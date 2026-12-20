@@ -10361,15 +10361,37 @@ let _rtOriginal=null;
 if(typeof rostoTela==='function'){ _rtOriginal=rostoTela;
   rostoTela=async function(depois){ if(QS_ROSTO||!['VENDEDOR','GERENTE'].includes(S.me?.role)) return _rtOriginal(depois); return qrSessaoTela(depois); }; }
 
+// estados do link do QR (?rosto=...): cartão com o que é a página, por que não abriu e o que fazer agora (20/12/2026)
+function qrEstadoHtml(tipo){
+  const T={invalido:{t:'Este QR Code não abriu',p:'O código deste QR não foi encontrado. O link pode ter sido aberto pela metade ou o QR já foi trocado por um novo no notebook.',d:'QR não encontrado',ic:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="m15 15 5 5M20 15l-5 5"/>'},
+    outro:{t:'Este QR é de outra pessoa',p:'O QR foi gerado no notebook com o login de outro vendedor, e este celular está com o seu login. Cada pessoa confirma o próprio rosto.',d:'QR de outra pessoa',ic:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="m17 8 5 5M22 8l-5 5"/>'},
+    vencido:{t:'Este QR venceu',p:'Por segurança, cada QR vale por pouco tempo. Este já passou do prazo e não libera mais as vendas.',d:'QR vencido',ic:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/>'}}[tipo]||{};
+  const passos=tipo==='outro'?['No notebook da loja, entre com o seu próprio ID.','Toque em Gerar outro QR.','Leia o QR novo com este celular e confirme o seu rosto.']:['No notebook da loja, toque em Gerar outro QR.','Leia o QR novo com a câmera deste celular.','Confirme o rosto e volte ao notebook: as vendas ficam liberadas.'];
+  const w=String(window.NEXUMCELL_WHATS||'').replace(/\D/g,''), wa=w?`https://wa.me/${w}?text=${encodeURIComponent(`Olá! Trabalho numa loja parceira da NexumCell e o QR de confirmação do rosto não abriu (${T.d}). Meu nome: ${S.me?.nome||''}`)}`:'';
+  if(!document.getElementById('qeCss')) document.head.insertAdjacentHTML('beforeend',`<style id="qeCss">
+  .qe{max-width:480px;margin:8px auto;background:#fff;border:1px solid #E3E8F2;border-radius:22px;padding:28px 24px;text-align:center;box-shadow:0 18px 50px rgba(10,23,51,.08)}
+  .qe-ic{width:76px;height:76px;border-radius:22px;margin:0 auto 14px;display:grid;place-items:center;background:#FFF4E5;color:#B45309}.qe-ic svg{width:38px;height:38px}
+  .qe-tag{display:inline-block;background:#EEF3FF;color:#1F5FE8;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+  .qe h2{margin:12px 0 6px;font-size:22px;justify-content:center}.qe-o{color:#5B6785;margin:0 0 18px;font-size:14.5px}
+  .qe-box{text-align:left;background:#F6F8FC;border:1px solid #E3E8F2;border-radius:14px;padding:14px 16px;margin-top:10px}.qe-box b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#0A1733;margin-bottom:6px}.qe-box p{margin:0;font-size:14.5px;color:#334063}
+  .qe-box ol{margin:0;padding:0;list-style:none;counter-reset:q;display:grid;gap:8px}.qe-box li{display:flex;gap:10px;font-size:14.5px;color:#14203D;counter-increment:q}.qe-box li::before{content:counter(q);flex:none;width:24px;height:24px;border-radius:50%;background:#1F5FE8;color:#fff;font-weight:800;font-size:12.5px;display:grid;place-items:center}
+  .qe-bt{display:grid;gap:10px;margin-top:20px}.qe-bt .btn{width:100%;min-height:48px}.qe-bt .qe-wa{background:#1FA855;border-color:#1FA855;color:#fff}.qe-bt .qe-wa:hover{background:#188a45}.qe-bt svg{width:20px;height:20px}
+  </style>`);
+  return `<div class="qe" role="alert"><div class="qe-ic">${svg(T.ic||'')}</div><span class="qe-tag">Confirmação do vendedor</span><h2>${T.t}</h2>
+    <p class="qe-o">Esta página confirma o rosto do vendedor pelo celular para liberar as vendas no notebook da loja.</p>
+    <div class="qe-box"><b>Por que não abriu</b><p>${T.p}</p></div>
+    <div class="qe-box"><b>O que fazer agora</b><ol>${passos.map(x=>`<li><span>${x}</span></li>`).join('')}</ol></div>
+    <div class="qe-bt">${wa?`<a class="btn qe-wa" href="${wa}" target="_blank" rel="noopener">${svg('<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.2-1.4-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2z"/>')}Pedir ajuda no WhatsApp</a>`:''}<a class="btn" href="${location.pathname}">Abrir o portal</a></div></div>`;
+}
 // celular: abriu o link do QR (?rosto=...) → só a tela do rosto
 async function modoCelularRosto(){
   const tk=QS_ROSTO; let s=null; try{ s=await DB.get('sessoesVenda',tk); }catch(e){}
   document.body.classList.add('vs-celular'); $('#side')&&($('#side').style.display='none');
   const v=$('#view'); if(!v) return; $('#title')&&($('#title').textContent='NexumCell · Confirmação do vendedor');
-  if(!s) return v.innerHTML='<div class="card"><h2>QR inválido</h2><p class="muted">Gere um QR novo no notebook da loja.</p></div>';
-  if(s.uid!==S.me.uid) return v.innerHTML='<div class="card"><h2>Este QR é de outra pessoa</h2><p class="muted">Entre com o seu próprio ID no celular, ou gere um QR novo no notebook com o seu login.</p></div>';
+  if(!s) return v.innerHTML=qrEstadoHtml('invalido');
+  if(s.uid!==S.me.uid) return v.innerHTML=qrEstadoHtml('outro');
   if(s.status==='APROVADO') return v.innerHTML='<div class="card" style="text-align:center"><h2 style="justify-content:center">Vendas já liberadas</h2><p class="muted">Pode voltar ao notebook.</p></div>';
-  if((s.expiraEm||0)<Date.now()) return v.innerHTML='<div class="card"><h2>QR vencido</h2><p class="muted">Toque em “Gerar outro QR” no notebook e leia de novo.</p></div>';
+  if((s.expiraEm||0)<Date.now()) return v.innerHTML=qrEstadoHtml('vencido');
   await DB.set('sessoesVenda',tk,{status:'LENDO',celularEm:Date.now(),uid:S.me.uid}).catch(()=>{});
   // tentativa que não confere: avisa o notebook e deixa refazer
   const _sa=typeof segAlerta==='function'?segAlerta:null;
