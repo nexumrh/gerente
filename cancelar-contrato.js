@@ -4,7 +4,8 @@
    Para tirar, apague a linha do script dele no fim do index.html. */
 (function () {
   'use strict';
-  if (typeof PAGES === 'undefined' || typeof PAGES.licLoja !== 'function') return;
+  var X = window.__NXC || {}, PAGES = X.PAGES; // o script principal é um módulo: as referências vêm de window.__NXC
+  if (!PAGES || typeof PAGES.licLoja !== 'function') return;
   var ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>';
   var original = PAGES.licLoja;
   PAGES.licLoja = async function () {

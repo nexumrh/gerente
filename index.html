@@ -14602,9 +14602,12 @@ Object.assign(ACT,{
   setInterval(function () { try { ajustar(); } catch (e) { } }, 1500);
 }
 /* ===== FIM: atendimento da NAOMI sem botão de atendente (20/12/2026) ===== */
+/* 21/12/2026: o script principal é um módulo, então os arquivos à parte (cancelar-contrato.js, fidelidade-nexumcell.js) usam estas referências */
+window.__NXC = { PAGES, TABS, P, NAV_GRUPOS, IC, S, render: () => render(), renderNav: () => renderNav() };
 </script>
 <script>(function(){var b=document.getElementById('dnBusca');function l(){var x=document.getElementById('dnBusca');if(x&&/@/.test(x.value)&&document.activeElement!==x){x.value='';x.dispatchEvent(new Event('input',{bubbles:true}));}}setInterval(l,800);})();
 </script>
-<script src="cancelar-contrato.js?v=20261220a"></script>
+<script type="module" src="cancelar-contrato.js?v=20261221a"></script>
+<script type="module" src="fidelidade-nexumcell.js?v=20261221a"></script>
 </body>
 </html>
